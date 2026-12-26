@@ -8,6 +8,7 @@
   fillHero(data);
   fillAbout(data.about);
   fillProjects(data.projects);
+  fillProjects(data.personalProjects, "personal-project-grid");
   fillSkills(data.skillGroups);
   fillAutomations(data.automations);
   fillContacts(data.profile);
@@ -150,8 +151,8 @@ function fillAbout(aboutItems) {
   });
 }
 
-function fillProjects(projects) {
-  const projectGrid = document.getElementById("project-grid");
+function fillProjects(projects, targetId = "project-grid") {
+  const projectGrid = document.getElementById(targetId);
 
   (projects || []).forEach((project, i) => {
     const article = document.createElement("article");
@@ -163,10 +164,12 @@ function fillProjects(projects) {
       ? `<a class="project-link" href="${escapeHtml(safeProjectUrl)}" target="_blank" rel="noreferrer noopener">${escapeHtml(project.urlLabel)}</a>`
       : `<span class="project-link" href="">${escapeHtml(project.urlLabel)}</span>`;
 
+    const mediaHtml = project.image
+      ? `<figure class="project-media"><img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)}" loading="lazy" /></figure>`
+      : `<figure class="project-media"><div class="fallback-image">${escapeHtml(project.fallbackLabel)}</div></figure>`;
+
     article.innerHTML = `
-      <figure class="project-media">
-        <img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)}" loading="lazy" />
-      </figure>
+      ${mediaHtml}
       <div class="project-content">
         <div class="project-top">
           <h3>${escapeHtml(project.name)}</h3>
@@ -178,12 +181,14 @@ function fillProjects(projects) {
     `;
 
     const image = article.querySelector("img");
-    image.addEventListener("error", () => {
-      const fallback = document.createElement("div");
-      fallback.className = "fallback-image";
-      fallback.textContent = project.fallbackLabel;
-      image.replaceWith(fallback);
-    });
+    if (image) {
+      image.addEventListener("error", () => {
+        const fallback = document.createElement("div");
+        fallback.className = "fallback-image";
+        fallback.textContent = project.fallbackLabel;
+        image.replaceWith(fallback);
+      });
+    }
 
     projectGrid.append(article);
   });
@@ -288,6 +293,8 @@ function enableReveal() {
     return;
   }
 
+  document.documentElement.classList.add("js-ready");
+
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -299,7 +306,7 @@ function enableReveal() {
         }
       });
     },
-    { threshold: 0.15 }
+    { threshold: 0.01 }
   );
 
   sections.forEach((node) => observer.observe(node));
